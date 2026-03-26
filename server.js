@@ -1,35 +1,23 @@
-import './config/instrument.js'; // MUST BE LINE 1
-import express from 'express';
-import cors from 'cors';
-import 'dotenv/config';
-import connectDB from './config/db.js';
-import * as Sentry from "@sentry/node";
-import { clerkWebhooks } from './controllers/webhooks.js';
+import express from 'express'
+import cors from 'cors'
+import 'dotenv/config'
+import connectDB from './config/db.js'
+import companyRouter from './routes/companyRoutes.js'
+import userRouter from './routes/userRoutes.js'
+import { getJobs } from './controllers/jobController.js' // Add this
 
-// Initialize Express
-const app = express();
+const app = express()
+app.use(express.json())
+app.use(cors())
 
-// Connect to Database
-await connectDB();
+connectDB()
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+// Public Routes
+app.get('/api/jobs', getJobs) // Home page listing kosam
 
-// Main Test Route
-app.get('/', (req, res) => {
-    res.send("API Working");
-});
+// Private Routes
+app.use('/api/company', companyRouter)
+app.use('/api/users', userRouter)
 
-// Route for Clerk Webhooks - This matches your Clerk Dashboard setup
-app.post('/api/webhooks', clerkWebhooks)
-
-// Sentry error handler (Must be after routes)
-Sentry.setupExpressErrorHandler(app);
-
-// Port Configuration
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+const PORT = process.env.PORT || 5000
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`))

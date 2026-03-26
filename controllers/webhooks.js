@@ -5,19 +5,19 @@ import User from "../models/User.js";
 export const clerkWebhooks = async (req, res) => {
     try {
         // Create a Svix instance with Clerk Webhook Secret
-        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
+        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
 
         // Verifying Headers
         await whook.verify(JSON.stringify(req.body), {
             "svix-id": req.headers["svix-id"],
             "svix-timestamp": req.headers["svix-timestamp"],
-            "svix-signature": req.headers["svix-signature"]
-        })
+            "svix-signature": req.headers["svix-signature"],
+        });
 
         // Getting Data from request body
-        const { data, type } = req.body
+        const { data, type } = req.body;
 
-        // Switch Cases for different Events
+        // Switch Cases for different events
         switch (type) {
             case 'user.created': {
                 const userData = {
@@ -27,25 +27,23 @@ export const clerkWebhooks = async (req, res) => {
                     image: data.image_url,
                     resume: ''
                 }
-                await User.create(userData)
-                res.json({})
+                await User.create(userData);
+                res.json({});
                 break;
             }
-
             case 'user.updated': {
                 const userData = {
                     email: data.email_addresses[0].email_address,
                     name: data.first_name + " " + data.last_name,
                     image: data.image_url,
                 }
-                await User.findByIdAndUpdate(data.id, userData)
-                res.json({})
+                await User.findByIdAndUpdate(data.id, userData);
+                res.json({});
                 break;
             }
-
             case 'user.deleted': {
-                await User.findByIdAndDelete(data.id)
-                res.json({})
+                await User.findByIdAndDelete(data.id);
+                res.json({});
                 break;
             }
             default:
@@ -54,6 +52,6 @@ export const clerkWebhooks = async (req, res) => {
 
     } catch (error) {
         console.log(error.message);
-        res.json({ success: false, message: 'Webhooks Error' })
+        res.json({ success: false, message: 'Webhooks Error' });
     }
 }
